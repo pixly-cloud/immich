@@ -1,5 +1,5 @@
+import { Route } from '#lib/route.ts';
 import { redirect } from '@sveltejs/kit';
-import { Route } from '$lib/route';
 import type { PageLoad } from './$types';
 
 // Pixly: /admin lands on Users (system settings is no longer exposed to tenants).

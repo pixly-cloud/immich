@@ -4,8 +4,13 @@
   import StorageSpace from './StorageSpace.svelte';
 </script>
 
-<div class="mt-auto">
+<div class="ms-4 mt-auto overflow-hidden rounded-lg">
   <StorageSpace />
+
+  <!-- Pixly: managed by the platform -->
+  <!-- {#if authManager.user.isAdmin && featureFlagsManager.value.backups && !$hideBackupsReminder}
+    <ImmichBackupsSidebarItem href={Route.backups()} />
+  {/if} -->
 </div>
 
 <PurchaseInfo />

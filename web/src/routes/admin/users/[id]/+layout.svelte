@@ -1,15 +1,23 @@
 <script lang="ts">
-  import AdminCard from '$lib/components/AdminCard.svelte';
-  import AdminPageLayout from '$lib/components/layouts/AdminPageLayout.svelte';
-  import ServerStatisticsCard from '$lib/components/server-statistics/ServerStatisticsCard.svelte';
-  import UserAvatar from '$lib/components/shared-components/UserAvatar.svelte';
-  import DeviceCard from '$lib/components/user-settings-page/DeviceCard.svelte';
-  import FeatureSetting from './FeatureSetting.svelte';
-  import { Route } from '$lib/route';
-  import { locale } from '$lib/stores/preferences.store';
-  import { createDateFormatter, findLocale } from '$lib/utils';
-  import { getBytesWithUnit } from '$lib/utils/byte-units';
-  import { CalendarHeatmapType, getUserCalendarHeatmapAdmin } from '@immich/sdk';
+  import AdminCard from '#lib/components/AdminCard.svelte';
+  import CalendarHeatmap from '#lib/components/CalendarHeatmap.svelte';
+  import AdminPageLayout from '#lib/components/layouts/AdminPageLayout.svelte';
+  import ServerStatisticsCard from '#lib/components/server-statistics/ServerStatisticsCard.svelte';
+  import UserAvatar from '#lib/components/shared-components/UserAvatar.svelte';
+  import DeviceCard from '#lib/components/user-settings-page/DeviceCard.svelte';
+  import Skeleton from '#lib/elements/Skeleton.svelte';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import {
+    getUserAdminQuery,
+    getUserCalendarHeatmapAdminQuery,
+    getUserPreferencesAdminQuery,
+    getUserSessionsAdminQuery,
+    getUserStatisticsAdminQuery,
+  } from '#lib/queries/user-admin.query.ts';
+  import { Route } from '#lib/route.ts';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import { createDateFormatter, findLocale } from '#lib/utils.ts';
+  import { getBytesWithUnit } from '#lib/utils/byte-units.ts';
   import { Badge, CardTitle, Code, Container, getByteUnitString, Heading, Icon, Meter, Stack, Text } from '@immich/ui';
   import {
     mdiAccountOutline,
@@ -22,21 +30,26 @@
     mdiFeatureSearchOutline,
     mdiPlayCircle,
   } from '@mdi/js';
-  import type { Snippet } from 'svelte';
+  import { createQuery } from '@tanstack/svelte-query';
   import { t } from 'svelte-i18n';
-  import type { LayoutData } from './$types';
-  import { getHeatmapRange } from '$lib';
-  import Skeleton from '$lib/elements/Skeleton.svelte';
-  import CalendarHeatmap from '$lib/components/CalendarHeatmap.svelte';
+  import type { LayoutProps } from './$types';
+  import FeatureSetting from './FeatureSetting.svelte';
 
-  type Props = {
-    children?: Snippet;
-    data: LayoutData;
+  const { children, params }: LayoutProps = $props();
+
+  const queries = {
+    user: createPreloadedQuery(() => getUserAdminQuery(params.id)),
+    preferences: createQuery(() => getUserPreferencesAdminQuery(params.id)),
+    statistics: createQuery(() => getUserStatisticsAdminQuery(params.id)),
+    sessions: createQuery(() => getUserSessionsAdminQuery(params.id)),
+    heatmap: createQuery(() => getUserCalendarHeatmapAdminQuery(params.id)),
   };
 
-  const { children, data }: Props = $props();
-
-  const { user, userPreferences, userStatistics, userSessions } = $derived(data);
+  const user = $derived(queries.user.data);
+  const userPreferences = $derived(queries.preferences.data);
+  const userStatistics = $derived(queries.statistics.data);
+  const userSessions = $derived(queries.sessions.data ?? []);
+  const heatmap = $derived(queries.heatmap.data);
   const usedBytes = $derived(user.quotaUsageInBytes ?? 0);
   const availableBytes = $derived(user.quotaSizeInBytes ?? 0);
   const TiB = 1024 ** 4;
@@ -71,21 +84,9 @@
         </div>
         <div class="col-span-full">
           <div class="flex w-full flex-col gap-4 lg:flex-row">
-            <ServerStatisticsCard
-              icon={mdiCameraIris}
-              title={$t('photos')}
-              valuePromise={Promise.resolve({ value: userStatistics.images })}
-            />
-            <ServerStatisticsCard
-              icon={mdiPlayCircle}
-              title={$t('videos')}
-              valuePromise={Promise.resolve({ value: userStatistics.videos })}
-            />
-            <ServerStatisticsCard
-              icon={mdiChartPie}
-              title={$t('storage')}
-              valuePromise={Promise.resolve({ value: statsUsage, unit: statsUsageUnit })}
-            />
+            <ServerStatisticsCard icon={mdiCameraIris} title={$t('photos')} value={userStatistics?.images} />
+            <ServerStatisticsCard icon={mdiPlayCircle} title={$t('videos')} value={userStatistics?.videos} />
+            <ServerStatisticsCard icon={mdiChartPie} title={$t('storage')} value={statsUsage} unit={statsUsageUnit} />
           </div>
         </div>
 
@@ -116,15 +117,17 @@
 
         <AdminCard icon={mdiFeatureSearchOutline} title={$t('features')}>
           <Stack gap={3}>
-            <FeatureSetting title={$t('email_notifications')} state={userPreferences.emailNotifications.enabled} />
-            <FeatureSetting title={$t('folders')} state={userPreferences.folders.enabled} />
-            <FeatureSetting title={$t('memories')} state={userPreferences.memories.enabled} />
-            <FeatureSetting title={$t('people')} state={userPreferences.people.enabled} />
-            <FeatureSetting title={$t('rating')} state={userPreferences.ratings.enabled} />
-            <FeatureSetting title={$t('shared_links')} state={userPreferences.sharedLinks.enabled} />
-            <FeatureSetting title={$t('show_supporter_badge')} state={userPreferences.purchase.showSupportBadge} />
-            <FeatureSetting title={$t('tags')} state={userPreferences.tags.enabled} />
-            <FeatureSetting title={$t('gcast_enabled')} state={userPreferences.cast.gCastEnabled} />
+            {#if userPreferences}
+              <FeatureSetting title={$t('email_notifications')} state={userPreferences.emailNotifications.enabled} />
+              <FeatureSetting title={$t('folders')} state={userPreferences.folders.enabled} />
+              <FeatureSetting title={$t('memories')} state={userPreferences.memories.enabled} />
+              <FeatureSetting title={$t('people')} state={userPreferences.people.enabled} />
+              <FeatureSetting title={$t('rating')} state={userPreferences.ratings.enabled} />
+              <FeatureSetting title={$t('shared_links')} state={userPreferences.sharedLinks.enabled} />
+              <FeatureSetting title={$t('show_supporter_badge')} state={userPreferences.purchase.showSupportBadge} />
+              <FeatureSetting title={$t('tags')} state={userPreferences.tags.enabled} />
+              <FeatureSetting title={$t('gcast_enabled')} state={userPreferences.cast.gCastEnabled} />
+            {/if}
           </Stack>
         </AdminCard>
 
@@ -167,15 +170,15 @@
             <Icon icon={mdiCloudUploadOutline} size="1.5rem" />
             <CardTitle>{$t('uploads')}</CardTitle>
           </div>
-          {#await getUserCalendarHeatmapAdmin({ ...getHeatmapRange(), id: user.id, $type: CalendarHeatmapType.Upload })}
-            <Skeleton height={80} class="mt-2 rounded-lg" />
-          {:then data}
+          {#if heatmap}
             <CalendarHeatmap
-              {data}
+              data={heatmap}
               itemLabel={(item) => $t('upload_day_count', { values: item })}
               totalLabel={(count) => $t('uploads_count', { values: { count } })}
             />
-          {/await}
+          {:else}
+            <Skeleton height={80} class="mt-2 rounded-lg" />
+          {/if}
         </div>
         <!-- </AdminCard> -->
       </div>

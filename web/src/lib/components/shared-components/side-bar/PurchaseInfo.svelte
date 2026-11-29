@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { authManager } from '$lib/managers/auth-manager.svelte';
-  import { OpenQueryParam } from '$lib/constants';
-  import { goto } from '$app/navigation';
-  import { Route } from '$lib/route';
+  import { OpenQueryParam } from '#lib/constants.ts';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
+  import { Route } from '#lib/route.ts';
   import { SupporterBadge } from '@immich/ui';
+  import { goto } from '$app/navigation';
 </script>
 
 <!-- Pixly: no purchase prompt; billing is handled by Pixly -->

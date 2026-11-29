@@ -3,7 +3,7 @@ import { type ActionItem } from '@immich/ui';
 import { mdiInformationOutline } from '@mdi/js';
 import type { MessageFormatter } from 'svelte-i18n';
 import { goto } from '$app/navigation';
-import { Route } from '$lib/route';
+import { Route } from '#lib/route.ts';
 
 // Members and their roles are managed in the Pixly portal, so the only admin
 // action left on a user is viewing it.

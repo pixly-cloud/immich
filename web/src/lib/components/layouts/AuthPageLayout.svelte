@@ -1,7 +1,8 @@
 <script lang="ts">
+  import PixlyLogo from '#lib/components/pixly/PixlyLogo.svelte';
   import { Card, CardBody, CardHeader, Heading, VStack } from '@immich/ui';
-  import PixlyLogo from '$lib/components/pixly/PixlyLogo.svelte';
   import type { Snippet } from 'svelte';
+
   interface Props {
     title?: string;
     children?: Snippet;

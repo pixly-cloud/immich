@@ -1,10 +1,12 @@
 <script lang="ts">
-  import AdminPageLayout from '$lib/components/layouts/AdminPageLayout.svelte';
-  import { Route } from '$lib/route';
-  import { getUserAdminActions } from '$lib/services/user-admin.service';
-  import { locale } from '$lib/stores/preferences.store';
-  import { getByteUnitString } from '$lib/utils/byte-units';
-  import { type UserAdminResponseDto } from '@immich/sdk';
+  import AdminPageLayout from '#lib/components/layouts/AdminPageLayout.svelte';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { searchUsersAdminQuery } from '#lib/queries/user-admin.query.ts';
+  import { Route } from '#lib/route.ts';
+  import { getUserAdminActions } from '#lib/services/user-admin.service.ts';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import { getByteUnitString } from '#lib/utils/byte-units.ts';
+  import type { UserAdminResponseDto } from '@immich/sdk';
   import {
     Container,
     ContextMenuButton,
@@ -29,7 +31,8 @@
 
   let { children, data }: Props = $props();
 
-  const users: UserAdminResponseDto[] = $derived(data.users);
+  const query = createPreloadedQuery(() => searchUsersAdminQuery({ withDeleted: true }));
+  const users = $derived(query.data);
 
   const getActionsForUser = (user: UserAdminResponseDto) => {
     const { Detail } = getUserAdminActions($t, user);
