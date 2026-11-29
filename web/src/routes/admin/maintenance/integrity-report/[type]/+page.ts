@@ -1,5 +1,5 @@
+import { Route } from '#lib/route.ts';
 import { redirect } from '@sveltejs/kit';
-import { Route } from '$lib/route';
 import type { PageLoad } from './$types';
 
 // Pixly: maintenance is managed by the platform.

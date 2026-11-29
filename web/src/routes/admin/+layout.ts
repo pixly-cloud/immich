@@ -1,4 +1,4 @@
-import { authenticate } from '$lib/utils/auth';
+import { authenticate } from '#lib/utils/auth.ts';
 import type { LayoutLoad } from './$types';
 
 // Pixly: system config isn't loaded here. /api/system-config is blocked for tenants and
